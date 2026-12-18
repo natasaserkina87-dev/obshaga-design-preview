@@ -46,8 +46,34 @@ jobs:
             .retro .entry-links { margin-top:17px; padding-bottom:17px }
             .retro .entry-choices, .retro .entry-choices .entry-grid { gap:12px }
           }
+          /* Night theme: neutral surfaces and one bright focal point. */
+          :root.dark {
+            --bg:#17151e; --paper:#22202b; --soft:#262330; --lav:#30293e;
+            --ink:#f4f0f8; --muted:#cbc2d6; --hint:#c2b9cf;
+            --edge:#3d354a; --border:#756583; --pixel-frame:#776687;
+            --hero-lime:#262230; --hero-ink:#f8f2ff; --pixel-sky:#1e1b28;
+            --pixel-shine:#322b40; --pixel-shadow:#14121a;
+            --action-pink:#efd077; --action-pink-hover:#f8df98; --action-pink-ink:#302403;
+            --chip-pink:#372c40; --chip-pink-edge:#78658e; --chip-pink-ink:#f2e7fb;
+            --stat-pink-fill:#58446e; --stat-pink-track:#30263e;
+          }
+          .dark .retro header { border-bottom-width:1px; box-shadow:none }
+          .dark .retro .entry-intro { border-width:1px; box-shadow:none }
+          .dark .retro .entry-intro::before { display:none }
+          .dark .retro .entry-choices button[data-entry-to],
+          .dark .retro .card,
+          .dark .retro .entry-feature .entry-art .study-scene { border-width:1px }
+          .dark .retro .entry-feature .entry-art { border-right-width:1px; background:var(--pixel-sky) }
+          .dark .retro .entry-feature .entry-art .study-scene { background:#211b2c }
+          .dark .retro .entry-links, .dark .retro #entry-workspace .banner {
+            border-bottom:1px solid var(--edge)
+          }
+          .dark .retro .entry-guide li::before, .dark .retro .rank {
+            background:#3a3124; color:#f1d78d; border-color:#80683b; box-shadow:none
+          }
+          .dark .retro .entry-feature-cta { box-shadow:none; border:1px solid #efd077 }
           PREVIEW_CSS
-          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=spaced-panels/' site/index.html
+          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=quieter-night/' site/index.html
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

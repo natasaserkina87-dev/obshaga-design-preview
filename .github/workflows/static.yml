@@ -74,12 +74,12 @@ jobs:
           .dark .retro .entry-feature-cta { box-shadow:none; border:1px solid #efd077 }
           .task-underline { text-decoration:underline; text-decoration-color:#8a48a6; text-decoration-thickness:2px; text-underline-offset:.18em; text-decoration-skip-ink:auto }
           .dark .task-underline { text-decoration-color:#f0d477 }
-          .task-note-bar { position:fixed; z-index:40; bottom:calc(16px + env(safe-area-inset-bottom,0px)); left:50%; transform:translateX(-50%); display:flex; gap:6px; justify-content:center; width:max-content; max-width:calc(100vw - 20px); flex-wrap:wrap; padding:6px; background:var(--paper); border:1px solid var(--border); border-radius:8px; box-shadow:0 4px 16px #21163238 }
+          .task-note-bar { position:fixed; z-index:40; top:0; left:0; display:flex; gap:6px; justify-content:center; width:max-content; max-width:calc(100vw - 20px); flex-wrap:wrap; padding:6px; background:var(--paper); border:1px solid var(--border); border-radius:8px; box-shadow:0 4px 16px #21163238 }
           .task-note-bar [hidden], .task-note-bar[hidden] { display:none }
           .task-note-bar button { min-height:40px; padding:6px 12px; background:var(--action-pink); color:var(--action-pink-ink); border:1px solid transparent; border-radius:5px; font-size:.86rem; font-weight:700 }
           .task-note-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
           PREVIEW_CSS
-          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=task-underlines/' site/index.html
+          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=inline-underlines/' site/index.html
           cat > site/task-annotations.js <<'NOTES_JS'
           (() => {
             'use strict';
@@ -179,6 +179,29 @@ jobs:
               add.hidden = picked.every(([i,a,b]) => marks[i].some(([s,e]) => s <= a && e >= b));
               remove.hidden = !picked.some(([i,a,b]) => marks[i].some(([s,e]) => s < b && e > a));
               bar.hidden = false;
+              place(r);
+            }
+            function place(range) {
+              const vv = window.visualViewport;
+              const left = vv?.offsetLeft || 0, top = vv?.offsetTop || 0;
+              const right = left + (vv?.width || document.documentElement.clientWidth);
+              const bottom = top + (vv?.height || innerHeight);
+              const rects = Array.from(range.getClientRects()).filter(p => p.width > 0 && p.bottom > top && p.top < bottom && p.right > left && p.left < right);
+              if (!rects.length) return hide();
+              const first = rects[0], last = rects[rects.length - 1];
+              const spacing = 8, h = bar.offsetHeight, w = bar.offsetWidth;
+              const above = first.top - h - spacing, below = last.bottom + spacing;
+              const preferBelow = matchMedia('(pointer:coarse)').matches;
+              const canAbove = above >= top + spacing;
+              const canBelow = below + h <= bottom - spacing;
+              let y, ref;
+              if (canAbove && (!preferBelow || !canBelow)) { y = above; ref = first; }
+              else if (canBelow) { y = below; ref = last; }
+              else { y = Math.max(top + spacing, Math.min(above, bottom - h - spacing)); ref = first; }
+              const focusX = (Math.max(left,ref.left) + Math.min(right,ref.right)) / 2;
+              const x = Math.max(left + spacing, Math.min(focusX - w / 2, right - w - spacing));
+              bar.style.left = Math.round(x) + 'px';
+              bar.style.top = Math.round(y) + 'px';
             }
             function apply(erase) {
               if (bar.hidden || !task?.isConnected || !key || !picked.length) return;
@@ -205,13 +228,22 @@ jobs:
             add.addEventListener('click', () => apply(false));
             remove.addEventListener('click', () => apply(true));
             document.addEventListener('selectionchange',show);
+            let placementFrame = 0;
+            function updatePosition() {
+              if (bar.hidden || placementFrame) return;
+              placementFrame = requestAnimationFrame(() => { placementFrame = 0; show(); });
+            }
+            window.addEventListener('scroll', updatePosition, {capture:true, passive:true});
+            window.addEventListener('resize', updatePosition, {passive:true});
+            window.visualViewport?.addEventListener('resize', updatePosition, {passive:true});
+            window.visualViewport?.addEventListener('scroll', updatePosition, {passive:true});
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bar.hidden) hide(); });
             new MutationObserver(setup).observe(content,{childList:true});
             setup();
           })();
           NOTES_JS
           node --check site/task-annotations.js
-          sed -i '/<script defer src="entry-preview.js/a\  <script defer src="task-annotations.js?v=1"></script>' site/index.html
+          sed -i '/<script defer src="entry-preview.js/a\  <script defer src="task-annotations.js?v=2"></script>' site/index.html
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

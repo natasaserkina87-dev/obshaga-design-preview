@@ -37,8 +37,17 @@ jobs:
           .retro .entry-choices button[data-entry-to],
           .retro .entry-feature .entry-art .study-scene,
           .retro .card { box-shadow:none }
+          .retro .entry-guide { gap:16px }
+          .retro .entry-links { margin-top:26px; padding-bottom:23px }
+          .retro .entry-choices { gap:22px }
+          .retro .entry-choices .entry-grid { gap:14px }
+          @media (max-width:650px) {
+            .retro .entry-guide { gap:11px }
+            .retro .entry-links { margin-top:17px; padding-bottom:17px }
+            .retro .entry-choices, .retro .entry-choices .entry-grid { gap:12px }
+          }
           PREVIEW_CSS
-          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=lighter-panels/' site/index.html
+          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=spaced-panels/' site/index.html
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

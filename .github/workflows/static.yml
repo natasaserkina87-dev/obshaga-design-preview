@@ -29,6 +29,16 @@ jobs:
           grep -q 'violet-ochre.css' site/index.html
           grep -q 'penguin-blue-day.png' site/index.html
           test -s site/data/tasks.json
+          cat >> site/violet-ochre.css <<'PREVIEW_CSS'
+          /* Flatter surfaces; keep depth on actionable controls. */
+          .retro .entry-intro { box-shadow:inset 0 0 0 2px var(--pixel-shine) }
+          .retro .entry-kicker span,
+          .retro .entry-guide li,
+          .retro .entry-choices button[data-entry-to],
+          .retro .entry-feature .entry-art .study-scene,
+          .retro .card { box-shadow:none }
+          PREVIEW_CSS
+          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=lighter-panels/' site/index.html
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4

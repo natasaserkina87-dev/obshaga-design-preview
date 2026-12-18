@@ -1,0 +1,49 @@
+name: Publish Obshaga design preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/static.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: obshaga-preview-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: github.repository == 'natasaserkina87-dev/obshaga-design-preview'
+    steps:
+      - name: Assemble public preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir site
+          curl -fsSL --retry 3 'https://codeload.github.com/natasaserkina87-dev/bank-obshaga/tar.gz/41f5f6220bf5186f297eda7426d5cdb7c07b466e' | tar -xz --strip-components=1 -C site
+          rm -f site/CNAME
+          origin='https://obshaga-design-preview.honeyherring16.chatgpt.site'
+          for f in index.html style.css app.js entry-preview.js retro.css violet-ochre.css font.css penguin-blue-day.png penguin-blue-night.png fonts/golos/cyrillic.woff2 fonts/golos/cyrillic-ext.woff2 fonts/golos/latin.woff2 fonts/golos/latin-ext.woff2 fonts/pixelify/cyrillic.woff2 fonts/pixelify/latin.woff2 fonts/pixelify/latin-ext.woff2; do
+            mkdir -p "site/$(dirname "$f")"
+            curl -fsSL --retry 3 "$origin/$f" -o "site/$f"
+          done
+          grep -q 'violet-ochre.css' site/index.html
+          grep -q 'penguin-blue-day.png' site/index.html
+          test -s site/data/tasks.json
+          touch site/.nojekyll
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

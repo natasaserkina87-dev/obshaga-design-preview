@@ -79,7 +79,173 @@ jobs:
           .task-note-bar button { min-height:40px; padding:6px 12px; background:var(--action-pink); color:var(--action-pink-ink); border:1px solid transparent; border-radius:5px; font-size:.86rem; font-weight:700 }
           .task-note-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
           PREVIEW_CSS
-          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=inline-underlines/' site/index.html
+          cat >> site/violet-ochre.css <<'ICE_BLUE_CSS'
+          /* Optional design layer. No changes to task, state or navigation code. */
+          :root {
+            --bg:#fbf9fd; --paper:#fff;
+            --gold:#eee4ff; --rose:#eee2fb; --hero-pink:#67449a; --tile-pink:#eee4ff;
+            --chip-pink:#f1e6fb; --chip-pink-edge:#a58bbf; --chip-pink-ink:#4e356a;
+            --action-pink:#67449a; --action-pink-hover:#583583; --action-pink-ink:#ffffff;
+            --nav-pink:#765199; --amber:#4e356a;
+            --glass-border:#fff; --glass-outline:#67508020;
+            --glass-panel:rgb(238 225 253 / 40%);
+            --glass-filter:rgb(179 154 215 / 40%); --glass-filter-edge:#a089b8;
+            --glass-filter-cap:rgb(255 255 255 / 60%);
+            --glass-step:rgb(255 251 255 / 40%);
+            --glass-tile:rgb(235 218 250 / 40%);
+            --glass-hover:rgb(223 200 245 / 62%);
+            --glass-glow-lav:#efe7f8; --glass-glow-pink:#fbf1f7;
+          }
+          :root.dark {
+            --bg:#191620; --paper:#24212d;
+            --gold:#39304c; --rose:#39304c; --hero-pink:#c9a9f3; --tile-pink:#3c304f;
+            --chip-pink:#3b3046; --chip-pink-edge:#856c97; --chip-pink-ink:#f8e9fd;
+            --action-pink:#c9a9f3; --action-pink-hover:#dbbefa; --action-pink-ink:#21162f;
+            --nav-pink:#c9a9f3; --amber:#ead8ff;
+            --glass-border:#706080; --glass-outline:transparent;
+            --glass-panel:rgb(68 53 87 / 40%);
+            --glass-filter:rgb(114 90 143 / 40%); --glass-filter-edge:#79678a;
+            --glass-filter-cap:transparent;
+            --glass-step:rgb(80 64 96 / 40%);
+            --glass-tile:rgb(80 64 96 / 40%);
+            --glass-hover:rgb(106 83 120 / 65%);
+            --glass-glow-lav:#30243c; --glass-glow-pink:#2c2035;
+          }
+          .retro {
+            background:
+              radial-gradient(ellipse 58rem 35rem at 4% 8rem,var(--glass-glow-lav),transparent 78%),
+              radial-gradient(ellipse 50rem 36rem at 100% 21rem,var(--glass-glow-pink),transparent 77%),
+              var(--bg);
+          }
+          .retro #filters,
+          .retro .entry-guide li,
+          .retro .entry-choices button.entry-tile[data-entry-to],
+          .retro #content .insights.card {
+            border:1px solid var(--glass-border);
+            outline:1px solid var(--glass-outline);
+            box-shadow:none;
+            background:var(--glass-panel);
+          }
+          .retro #filters {
+            background:var(--glass-filter);
+            border-color:var(--glass-filter-edge);
+            outline:none;
+            box-shadow:inset 0 1px 0 var(--glass-filter-cap);
+          }
+          :root.dark .retro .rank,
+          :root.dark .retro .entry-guide li::before {
+            color:var(--amber); background:var(--gold); border-color:#75618e;
+          }
+          .dark .task-underline { text-decoration-color:var(--action-pink); }
+          .retro .entry-guide li { background:var(--glass-step); }
+          .retro .entry-choices button.entry-tile[data-entry-to] { background:var(--glass-tile); }
+          .retro .entry-choices button.entry-tile[data-entry-to]:not(:disabled):hover { background:var(--glass-hover); color:var(--ink); }
+          .retro .entry-choices button.entry-tile[data-entry-to]:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+          :root.dark .retro .entry-feature-cta { border-color:var(--action-pink); }
+
+          /* Apply the same surfaces throughout the preview, except where users read or type. */
+          .retro .entry-intro,
+          .retro .entry-choices button.entry-feature[data-entry-to],
+          .retro .card.listitem,
+          .retro .entry-kicker span {
+            background:var(--glass-panel);
+            border:1px solid var(--glass-border);
+            outline:1px solid var(--glass-outline);
+            box-shadow:none;
+          }
+          .retro .entry-choices button.entry-feature[data-entry-to]:hover,
+          .retro button.card.listitem:hover {
+            background:var(--glass-hover);
+            border-color:var(--glass-filter-edge);
+          }
+          .retro :is(button.card.listitem, button.entry-feature):focus-visible {
+            outline:2px solid var(--ring); outline-offset:2px;
+          }
+          .retro .entry-intro::before { display:none; }
+          :root .retro :is(.badge,.menu,.rank,.filter-panel-close,.filter-reopen) {
+            color:var(--chip-pink-ink);
+            background:var(--glass-tile);
+            border:1px solid var(--glass-filter-edge);
+            box-shadow:none;
+          }
+          :root .retro :is(.menu,.rank,.filter-panel-close,.filter-reopen):not(:disabled):hover {
+            background:var(--glass-hover);
+          }
+          :root .retro :is(.primary:not(:disabled),.entry-feature-cta) {
+            color:var(--action-pink-ink);
+            background:var(--action-pink);
+          }
+          :root .retro :is(.primary:not(:disabled):hover,.entry-feature:hover .entry-feature-cta) {
+            background:var(--action-pink-hover);
+          }
+          :root .retro .entry-guide li::before {
+            background:var(--glass-tile); color:var(--chip-pink-ink); border-color:var(--glass-filter-edge);
+          }
+          :root .retro #content .insights .statbar {
+            background:linear-gradient(90deg,color-mix(in srgb,var(--stat-pink-fill) 58%,transparent) var(--pct),var(--glass-panel) var(--pct));
+            border-color:var(--glass-filter-edge);
+          }
+          :root .retro #content .insights .statbar:hover {border-color:var(--ring)}
+          /* Compare only the secondary colour; the violet surfaces stay the same. */
+          :root {
+           --second-fill:#c2d9ec; --second-hover:#afcde6; --second-tag:rgb(134 188 225 / 33%);
+           --second-edge:#7099bb; --second-ink:#23445f; --second-line:#4b779b;
+          }
+          :root.dark {
+           --second-fill:#9bbfdc; --second-hover:#b3d0e8; --second-tag:rgb(91 143 187 / 34%);
+           --second-edge:#698cab; --second-ink:#142d41; --second-line:#8fb9d9; --second-tag-ink:#cce4f6;
+          }
+          :root .retro #entry-workspace .task button.primary[data-act="answer"]:not(:disabled) {
+           background:var(--second-fill); color:var(--second-ink); border-color:var(--second-edge); box-shadow:none;
+          }
+          :root .retro #entry-workspace .task button.primary[data-act="answer"]:not(:disabled):hover {
+           background:var(--second-hover);
+          }
+          :root .retro :is(.badge.l1,.badge.l2,.listitem .badge:has([data-duration]),.entry-kicker span:last-child,.entry-choices .entry-icon) {
+           background:var(--second-tag); color:var(--second-tag-ink,var(--second-ink)); border-color:var(--second-edge);
+          }
+          :root .retro nav button[aria-current=page]::after {
+           background:var(--second-line);
+          }
+          :root .task-underline {
+           text-decoration-color:var(--second-line);
+          }
+          :root {
+           --ice-control:#c5e3fa; --ice-hover:#b5d9f4; --ice-ink:#1e405d; --ice-edge:#6996b8;
+           --ice-select:#d7eafa; --ice-icon:#c9e3f7;
+          }
+          :root.dark {
+           --ice-control:#9cc8e9; --ice-hover:#b3d6ef; --ice-ink:#152f47; --ice-edge:#82adcf;
+           --ice-select:#95bbdc; --ice-icon:#304c67;
+          }
+          /* Blue is a control accent; keep reading surfaces and statistical bars unchanged. */
+          :root .retro :is(.filter-panel-close,.filter-reopen,.mobilefilter) {
+           background:var(--ice-control);
+           color:var(--ice-ink);
+           border-color:var(--ice-edge);
+           box-shadow:none;
+           font-weight:750;
+          }
+          :root .retro :is(.filter-panel-close,.filter-reopen,.mobilefilter):not(:disabled):hover {
+           background:var(--ice-hover);
+           color:var(--ice-ink);
+           border-color:var(--second-line);
+          }
+          :root .retro :is(.filter-panel-close,.filter-reopen,.mobilefilter):focus-visible {
+           outline:2px solid var(--second-line); outline-offset:2px;
+          }
+          :root .retro #filters #grades button[aria-pressed="true"],
+          :root .retro #filters .switch input:checked+span {
+           background:var(--ice-select); color:var(--ice-ink); border-color:var(--ice-edge);
+          }
+          :root .retro .entry-choices .entry-icon {
+           background:var(--ice-icon); color:var(--second-tag-ink,var(--ice-ink)); border-color:var(--ice-edge);
+          }
+          :root .retro .entry-kicker span:last-child {
+           background:var(--ice-icon); color:var(--second-tag-ink,var(--ice-ink));
+          }
+          ICE_BLUE_CSS
+          sed -i 's/violet-ochre.css?v=full-frame/violet-ochre.css?v=ice-blue-20261219/' site/index.html
           cat > site/task-annotations.js <<'NOTES_JS'
           (() => {
             'use strict';
